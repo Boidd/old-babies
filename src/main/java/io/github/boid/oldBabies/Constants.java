@@ -1,6 +1,6 @@
 package io.github.boid.oldBabies;
 
-import net.minecraft.client.model.BabyModelTransform;
+import io.github.boid.oldBabies.BabyModelTransform;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.builders.MeshTransformer;
 
@@ -11,6 +11,8 @@ public class Constants {
     public static final MeshTransformer DEFAULT_BABY_TRANSFORMER = new BabyModelTransform(Set.of("head"));
     public static final MeshTransformer GENERIC_SHRINK_BABY_TRANSFORMER = MeshTransformer.scaling(0.5F);
 
+    public static final MeshTransformer PIG_BABY_TRANSFORMER = new BabyModelTransform(false, 4.0F, 4.0F, Set.of("head"));
+    public static final MeshTransformer COW_BABY_TRANSFORMER = new BabyModelTransform(false, 8.0F, 6.0F, Set.of("head"));
     public static final MeshTransformer FELINE_BABY_TRANSFORMER = new BabyModelTransform(true, 10.0F, 4.0F, Set.of("head"));
     public static final MeshTransformer SHEEP_BABY_TRANSFORMER = new BabyModelTransform(false, 8.0F, 4.0F, 2.0F, 2.0F, 24.0F, Set.of("head"));
     public static final MeshTransformer CHICKEN_BABY_TRANSFORMER = new BabyModelTransform(false, 5.0F, 2.0F, 2.0F, 1.99F, 24.0F, Set.of("head", "beak", "red_thing"));

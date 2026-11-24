@@ -25,7 +25,7 @@ public class ConfigScreen extends Screen {
     private final Config config;
     private HeaderAndFooterLayout layout;
 
-    protected ConfigScreen(Screen parent) {
+    public ConfigScreen(Screen parent) {
         super(Component.literal("Old Babies configuration"));
         this.parentScreen = parent;
         this.config = new Config(OldBabies.getResolvedConfigPath());
@@ -102,9 +102,9 @@ public class ConfigScreen extends Screen {
         }
 
         @Override
-        protected void extractItem(final @NonNull GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a, final CheckboxEntry entry) {
+        protected void extractItem(final @NonNull GuiGraphicsExtractor graphics, final CheckboxEntry entry) {
             entry.checkbox.setFocused(this.entriesCanBeSelected() && this.getSelected() == entry);
-            entry.extractContent(graphics, mouseX, mouseY, Objects.equals(this.getHovered(), entry), a);
+            entry.extractContent(graphics, Objects.equals(this.getHovered(), entry));
         }
 
         @Override
@@ -135,9 +135,9 @@ public class ConfigScreen extends Screen {
         }
 
         @Override
-        public void extractContent(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+        public void extractContent(@NonNull GuiGraphicsExtractor graphics, boolean hovered) {
             updatePosition();
-            this.checkbox.extractRenderState(graphics, mouseX, mouseY, a);
+            this.checkbox.extractRenderState(graphics);
         }
 
         @Override

@@ -38,13 +38,14 @@ public class LlamaDecorLayerMixin {
     }
 
     @SuppressWarnings("unchecked")
-    @Redirect(method = "renderEquipment", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/layers/EquipmentLayerRenderer;renderLayers(Lnet/minecraft/client/resources/model/EquipmentClientInfo$LayerType;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;II)V"))
-    private <S> void redirectRenderLayers(EquipmentLayerRenderer instance, EquipmentClientInfo.LayerType layerType, ResourceKey<EquipmentAsset> equipmentAssetId, Model<? super S> model, S state, ItemStack itemStack, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, int outlineColor) {
+    @Redirect(method = "renderEquipment", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/layers/EquipmentLayerRenderer;renderLayers(Lnet/minecraft/client/resources/model/EquipmentClientInfo$LayerType;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;II)I"))
+    private <S> int redirectRenderLayers(EquipmentLayerRenderer instance, EquipmentClientInfo.LayerType layerType, ResourceKey<EquipmentAsset> equipmentAssetId, Model<? super S> model, S state, ItemStack itemStack, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, int outlineColor) {
         LlamaRenderState llamaState = (LlamaRenderState) state;
         boolean useOldModel = OldBabies.getConfig().isEntityEnabled(EntityTypes.LLAMA) && llamaState.isBaby;
         Identifier id = OldBabies.removeBabyFromIdentifier(equipmentAssetId.identifier(), EntityTypes.LLAMA);
         ResourceKey<EquipmentAsset> equipmentAssetKey = ResourceKey.create(equipmentAssetId.registryKey(), id);
         this.equipmentRenderer.renderLayers(layerType, equipmentAssetKey, (Model<? super S>)(useOldModel ? this.oldBabyModel : model), state, itemStack, poseStack, submitNodeCollector, lightCoords, llamaState.outlineColor);
+        return lightCoords;
     }
 
 }

@@ -98,11 +98,11 @@ public class LayerDefinitionOverrides {
         add(new Entry(ModelLayers.SHEEP_BABY, SheepModel.createBodyLayer(), Constants.SHEEP_BABY_TRANSFORMER, EntityTypes.SHEEP));
         add(new Entry(ModelLayers.SHEEP_BABY_WOOL, SheepFurModel.createFurLayer(), Constants.SHEEP_BABY_TRANSFORMER, EntityTypes.SHEEP));
         add(new Entry(ModelLayers.CHICKEN_BABY, AdultChickenModel.createBodyLayer(), Constants.CHICKEN_BABY_TRANSFORMER, EntityTypes.CHICKEN));
-        add(new Entry(ModelLayers.PIG_BABY, PigModel.createBodyLayer(CubeDeformation.NONE), PigModel.BABY_TRANSFORMER, EntityTypes.PIG));
-        add(new Entry(ModelLayers.COW_BABY, CowModel.createBodyLayer(), CowModel.BABY_TRANSFORMER, EntityTypes.COW));
-        add(new Entry(ModelLayers.WARM_COW_BABY, WarmCowModel.createBodyLayer(), CowModel.BABY_TRANSFORMER, EntityTypes.COW));
-        add(new Entry(ModelLayers.COLD_COW_BABY, ColdCowModel.createBodyLayer(), CowModel.BABY_TRANSFORMER, EntityTypes.COW));
-        add(new Entry(ModelLayers.MOOSHROOM_BABY, CowModel.createBodyLayer(), CowModel.BABY_TRANSFORMER, EntityTypes.MOOSHROOM));
+        add(new Entry(ModelLayers.PIG_BABY, PigModel.createBodyLayer(CubeDeformation.NONE), Constants.PIG_BABY_TRANSFORMER, EntityTypes.PIG));
+        add(new Entry(ModelLayers.COW_BABY, CowModel.createBodyLayer(), Constants.COW_BABY_TRANSFORMER, EntityTypes.COW));
+        add(new Entry(ModelLayers.WARM_COW_BABY, WarmCowModel.createBodyLayer(), Constants.COW_BABY_TRANSFORMER, EntityTypes.COW));
+        add(new Entry(ModelLayers.COLD_COW_BABY, ColdCowModel.createBodyLayer(), Constants.COW_BABY_TRANSFORMER, EntityTypes.COW));
+        add(new Entry(ModelLayers.MOOSHROOM_BABY, CowModel.createBodyLayer(), Constants.COW_BABY_TRANSFORMER, EntityTypes.MOOSHROOM));
         add(new Entry(ModelLayers.WOLF_BABY, LayerDefinition.create(AdultWolfModel.createBodyLayer(CubeDeformation.NONE), 64, 32), Constants.DEFAULT_BABY_TRANSFORMER, EntityTypes.WOLF));
         add(new Entry(ModelLayers.CAT_BABY, LayerDefinition.create(AdultCatModel.createBodyMesh(CubeDeformation.NONE), 64, 32), Constants.FELINE_BABY_TRANSFORMER, EntityTypes.CAT));
         add(new Entry(ModelLayers.CAT_BABY_COLLAR, LayerDefinition.create(AdultFelineModel.createBodyMesh(AdultCatModel.COLLAR_DEFORMATION), 64, 32).apply(AdultCatModel.CAT_TRANSFORMER), Constants.FELINE_BABY_TRANSFORMER, EntityTypes.CAT));
@@ -125,8 +125,8 @@ public class LayerDefinitionOverrides {
         add(new Entry(ModelLayers.TRADER_LLAMA_BABY, LlamaModel.createBodyLayer(CubeDeformation.NONE), OldBabies::createLlamaBabyTransformer, EntityTypes.LLAMA));
         add(new Entry(ModelLayers.LLAMA_BABY_DECOR, LlamaModel.createBodyLayer(new CubeDeformation(0.5f)), OldBabies::createLlamaBabyTransformer, EntityTypes.LLAMA));
         add(new Entry(ModelLayers.ZOMBIE_BABY, humanoidLayer, Constants.HUMANOID_BABY_TRANSFORMER, EntityTypes.ZOMBIE));
-        add(new Entry(ModelLayers.DROWNED_BABY, DrownedModel.createBodyLayer(CubeDeformation.NONE), Constants.HUMANOID_BABY_TRANSFORMER, EntityTypes.DROWNED));
-        add(new Entry(ModelLayers.DROWNED_BABY_OUTER_LAYER, DrownedModel.createBodyLayer(new CubeDeformation(0.25F)), Constants.HUMANOID_BABY_TRANSFORMER, EntityTypes.DROWNED));
+        add(new Entry(ModelLayers.DROWNED_BABY, DrownedModel.createBodyLayerWithCustomLeftArmsAndLegs(CubeDeformation.NONE), Constants.HUMANOID_BABY_TRANSFORMER, EntityTypes.DROWNED));
+        add(new Entry(ModelLayers.DROWNED_BABY_OUTER_LAYER, DrownedModel.createBodyLayerWithCustomLeftArmsAndLegs(CubeDeformation.NONE), Constants.HUMANOID_BABY_TRANSFORMER, EntityTypes.DROWNED));
         add(new Entry(ModelLayers.HUSK_BABY, humanoidLayer.apply(MeshTransformer.scaling(1.0625F)), Constants.HUMANOID_BABY_TRANSFORMER, EntityTypes.ZOMBIE));
         add(new Entry(ModelLayers.VILLAGER_BABY, villagerLayer, Constants.GENERIC_SHRINK_BABY_TRANSFORMER, EntityTypes.VILLAGER));
         add(new Entry(ModelLayers.VILLAGER_BABY_NO_HAT, villagerNoHatLayer, Constants.GENERIC_SHRINK_BABY_TRANSFORMER, EntityTypes.VILLAGER));
@@ -145,7 +145,7 @@ public class LayerDefinitionOverrides {
     private static final List<Entry> additionalEntries = new ArrayList<>(){{
         add(new Entry(Constants.SHEEP_BABY_WOOL_UNDERCOAT, SheepModel.createBodyLayer(), Constants.SHEEP_BABY_TRANSFORMER, EntityTypes.SHEEP));
         add(new Entry(Constants.COLD_CHICKEN_BABY, ColdChickenModel.createBodyLayer(), Constants.CHICKEN_BABY_TRANSFORMER, EntityTypes.CHICKEN));
-        add(new Entry(Constants.COLD_PIG_BABY, ColdPigModel.createBodyLayer(CubeDeformation.NONE), PigModel.BABY_TRANSFORMER, EntityTypes.PIG));
+        add(new Entry(Constants.COLD_PIG_BABY, ColdPigModel.createBodyLayer(CubeDeformation.NONE), Constants.PIG_BABY_TRANSFORMER, EntityTypes.PIG));
     }};
 
     private static final ArmorModelSet<LayerDefinition> humanoidArmor = HumanoidModel.createArmorMeshSet(new CubeDeformation(0.5F), new CubeDeformation(1.0f)).map((mesh) -> LayerDefinition.create(mesh, 64, 32));

@@ -9,6 +9,7 @@
     "LayerDefinitionsMixin",
     "LivingEntityRendererMixin",
     "ModelLayersMixin",
+    "entity.AxolotlMixin",
     "model.ChickenRendererMixin",
     "model.DrownedOuterLayerMixin",
     "model.FoxModelMixin",
@@ -27,7 +28,7 @@
     "model.sheep.SheepWoolUndercoatLayerMixin",
     "model.wolf.AdultWolfModelMixin",
     "model.wolf.WolfCollarLayerMixin",
-    "entity.AxolotlMixin"
+    "screen.PackSelectionScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1
