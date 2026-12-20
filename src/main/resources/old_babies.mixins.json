@@ -11,7 +11,6 @@
     "ModelLayersMixin",
     "entity.AxolotlMixin",
     "model.ChickenRendererMixin",
-    "model.DrownedOuterLayerMixin",
     "model.FoxModelMixin",
     "model.GoatRendererMixin",
     "model.PigRendererMixin",
@@ -26,8 +25,12 @@
     "model.llama.LlamaDecorLayerMixin",
     "model.sheep.SheepWoolLayerMixin",
     "model.sheep.SheepWoolUndercoatLayerMixin",
+    "model.sulfurcube.SulfurCubeInnerLayerMixin",
+    "model.sulfurcube.SulfurCubeRendererMixin",
     "model.wolf.AdultWolfModelMixin",
     "model.wolf.WolfCollarLayerMixin",
+    "model.zombie.DrownedOuterLayerMixin",
+    "model.zombie.FrostbiteOuterLayerMixin",
     "screen.PackSelectionScreenMixin"
   ],
   "injectors": {

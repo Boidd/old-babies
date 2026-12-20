@@ -7,6 +7,7 @@ import io.github.boid.oldBabies.OldBabies;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.feline.Cat;
 
 import java.io.File;
 import java.io.IOException;
@@ -17,10 +18,20 @@ import java.util.*;
 
 public class Config {
 
+    private static final String DISABLED_ENTITIES_KEY = "disabled_entities";
+
+    public enum Category {
+        OLD,
+        NEW
+    }
+
     private final Set<EntityType<?>> disabledEntityTypes = new HashSet<>();
     private final Path configPath;
 
-    private static final Set<EntityType<?>> configurableEntities = new HashSet<>();
+    private static final Map<Category, Set<EntityType<?>>> configurableEntities = new HashMap<>(){{
+        put(Category.OLD, new HashSet<>());
+        put(Category.NEW, new HashSet<>());
+    }};
 
     public void enableEntity(EntityType<?> entityType) {
         disabledEntityTypes.remove(entityType);
@@ -31,11 +42,21 @@ public class Config {
     }
 
     public static Set<EntityType<?>> getConfigurableEntities() {
-        if (configurableEntities.isEmpty()) {
-            configurableEntities.addAll(ModelSwappers.getSwapperTypes());
-            configurableEntities.addAll(LayerDefinitionOverrides.getLayerDefinitionTypes());
+        Set<EntityType<?>> completeSet = new HashSet<>();
+        for (Category category : Category.values()) {
+            Set<EntityType<?>> partialSet = getConfigurableEntities(category);
+            completeSet.addAll(partialSet);
         }
-        return Set.copyOf(configurableEntities);
+        return completeSet;
+    }
+
+    public static Set<EntityType<?>> getConfigurableEntities(Category category) {
+        Set<EntityType<?>> set = configurableEntities.get(category);
+        if (set.isEmpty()) {
+            set.addAll(ModelSwappers.getSwapperTypes(category));
+            set.addAll(LayerDefinitionOverrides.getLayerDefinitionTypes(category));
+        }
+        return set;
     }
 
     public boolean isEntityEnabled(EntityType<?> entityType) {
@@ -59,17 +80,21 @@ public class Config {
     public void reload() {
         Path path = this.configPath;
         disabledEntityTypes.clear();
+        disabledEntityTypes.addAll(getConfigurableEntities(Category.NEW));
         try {
             File file = new File(path.toUri());
             if (file.exists()) {
                 String data = Files.readString(path);
                 JsonObject json = JsonParser.parseString(data).getAsJsonObject();
-                JsonArray disabledEntitiesArray = json.get("disabled_entities").getAsJsonArray();
+                JsonArray disabledEntitiesArray = json.get(DISABLED_ENTITIES_KEY).getAsJsonArray();
+                List<EntityType<?>> entitiesToDisable = new ArrayList<>();
                 for (JsonElement element : disabledEntitiesArray.asList()) {
                     String entity = element.getAsString();
                     Optional<EntityType<?>> type = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.tryParse(entity));
-                    type.ifPresent(disabledEntityTypes::add);
+                    type.ifPresent(entitiesToDisable::add);
                 }
+                disabledEntityTypes.clear();
+                disabledEntityTypes.addAll(entitiesToDisable);
             } else {
                 saveToPath(path);
             }
@@ -84,7 +109,7 @@ public class Config {
         for (EntityType<?> disabled : disabledEntityTypes) {
             list.add(EntityType.getKey(disabled).toString());
         }
-        jsonObject.add("disabled_entities", list);
+        jsonObject.add(DISABLED_ENTITIES_KEY, list);
         Gson gson = new Gson();
         String data = gson.toJson(jsonObject);
         try {

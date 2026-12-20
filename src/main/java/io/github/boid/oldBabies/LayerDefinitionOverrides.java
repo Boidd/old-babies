@@ -1,6 +1,7 @@
 package io.github.boid.oldBabies;
 
 import com.google.common.collect.ImmutableMap;
+import io.github.boid.oldBabies.config.Config;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.animal.armadillo.AdultArmadilloModel;
 import net.minecraft.client.model.animal.axolotl.AdultAxolotlModel;
@@ -18,6 +19,7 @@ import net.minecraft.client.model.animal.feline.AdultFelineModel;
 import net.minecraft.client.model.animal.fox.AdultFoxModel;
 import net.minecraft.client.model.animal.goat.GoatModel;
 import net.minecraft.client.model.animal.llama.LlamaModel;
+import net.minecraft.client.model.animal.nautilus.NautilusModel;
 import net.minecraft.client.model.animal.panda.PandaModel;
 import net.minecraft.client.model.animal.pig.ColdPigModel;
 import net.minecraft.client.model.animal.pig.PigModel;
@@ -37,8 +39,10 @@ import net.minecraft.client.model.monster.hoglin.HoglinModel;
 import net.minecraft.client.model.monster.piglin.AdultPiglinModel;
 import net.minecraft.client.model.monster.piglin.AdultZombifiedPiglinModel;
 import net.minecraft.client.model.monster.piglin.PiglinModel;
+import net.minecraft.client.model.monster.slime.SulfurCubeModel;
 import net.minecraft.client.model.monster.strider.AdultStriderModel;
 import net.minecraft.client.model.monster.zombie.DrownedModel;
+import net.minecraft.client.model.monster.zombie.FrostbiteModel;
 import net.minecraft.client.model.monster.zombie.ZombieVillagerModel;
 import net.minecraft.client.model.npc.VillagerModel;
 import net.minecraft.client.renderer.entity.ArmorModelSet;
@@ -51,7 +55,11 @@ import java.util.Map;
 
 public class LayerDefinitionOverrides {
 
-    private record Entry(ModelLayerLocation location, LayerDefinition definition, MeshTransformer babyTransformer, EntityType<?> configKey) {
+    private record Entry(ModelLayerLocation location, LayerDefinition definition, MeshTransformer babyTransformer, EntityType<?> configKey, Config.Category configCategory) {
+
+        private Entry(ModelLayerLocation location, LayerDefinition definition, MeshTransformer babyTransformer, EntityType<?> configKey) {
+             this(location, definition, babyTransformer, configKey, Config.Category.OLD);
+        }
 
         boolean tryApply(ImmutableMap.Builder<ModelLayerLocation, LayerDefinition> mapBuilder, ModelLayerLocation currentLocation) {
             if (currentLocation.equals(location) && OldBabies.getConfig().isEntityEnabled(configKey)) {
@@ -126,7 +134,7 @@ public class LayerDefinitionOverrides {
         add(new Entry(ModelLayers.LLAMA_BABY_DECOR, LlamaModel.createBodyLayer(new CubeDeformation(0.5f)), OldBabies::createLlamaBabyTransformer, EntityTypes.LLAMA));
         add(new Entry(ModelLayers.ZOMBIE_BABY, humanoidLayer, Constants.HUMANOID_BABY_TRANSFORMER, EntityTypes.ZOMBIE));
         add(new Entry(ModelLayers.DROWNED_BABY, DrownedModel.createBodyLayerWithCustomLeftArmsAndLegs(CubeDeformation.NONE), Constants.HUMANOID_BABY_TRANSFORMER, EntityTypes.DROWNED));
-        add(new Entry(ModelLayers.DROWNED_BABY_OUTER_LAYER, DrownedModel.createBodyLayerWithCustomLeftArmsAndLegs(CubeDeformation.NONE), Constants.HUMANOID_BABY_TRANSFORMER, EntityTypes.DROWNED));
+        add(new Entry(ModelLayers.DROWNED_BABY_OUTER_LAYER, DrownedModel.createBodyLayerWithCustomLeftArmsAndLegs(new CubeDeformation(0.25f)), Constants.HUMANOID_BABY_TRANSFORMER, EntityTypes.DROWNED));
         add(new Entry(ModelLayers.HUSK_BABY, humanoidLayer.apply(MeshTransformer.scaling(1.0625F)), Constants.HUMANOID_BABY_TRANSFORMER, EntityTypes.ZOMBIE));
         add(new Entry(ModelLayers.VILLAGER_BABY, villagerLayer, Constants.GENERIC_SHRINK_BABY_TRANSFORMER, EntityTypes.VILLAGER));
         add(new Entry(ModelLayers.VILLAGER_BABY_NO_HAT, villagerNoHatLayer, Constants.GENERIC_SHRINK_BABY_TRANSFORMER, EntityTypes.VILLAGER));
@@ -139,11 +147,17 @@ public class LayerDefinitionOverrides {
         add(new Entry(ModelLayers.PANDA_BABY, PandaModel.createBodyLayer(), Constants.PANDA_BABY_TRANSFORMER, EntityTypes.PANDA));
         add(new Entry(ModelLayers.SNIFFER_BABY, SnifferModel.createBodyLayer(), Constants.GENERIC_SHRINK_BABY_TRANSFORMER, EntityTypes.SNIFFER));
         add(new Entry(ModelLayers.STRIDER_BABY, AdultStriderModel.createBodyLayer(), Constants.GENERIC_SHRINK_BABY_TRANSFORMER, EntityTypes.STRIDER));
+
+        add(new Entry(ModelLayers.FROSTBITE_BABY, FrostbiteModel.createBodyLayerWithCustomLeftArmsAndLegs(CubeDeformation.NONE), Constants.HUMANOID_BABY_TRANSFORMER, EntityTypes.FROSTBITE, Config.Category.NEW));
+        add(new Entry(ModelLayers.SULFUR_CUBE_SMALL, SulfurCubeModel.createOuterBodyLayer(), MeshTransformer.IDENTITY, EntityTypes.SULFUR_CUBE, Config.Category.NEW));
+        add(new Entry(ModelLayers.SULFUR_CUBE_SMALL_INNER, SulfurCubeModel.createInnerBodyLayer(), MeshTransformer.IDENTITY, EntityTypes.SULFUR_CUBE, Config.Category.NEW));
+        add(new Entry(ModelLayers.NAUTILUS_BABY, NautilusModel.createBodyLayer(), Constants.GENERIC_SHRINK_BABY_TRANSFORMER, EntityTypes.NAUTILUS, Config.Category.NEW));
     }};
 
 
     private static final List<Entry> additionalEntries = new ArrayList<>(){{
         add(new Entry(Constants.SHEEP_BABY_WOOL_UNDERCOAT, SheepModel.createBodyLayer(), Constants.SHEEP_BABY_TRANSFORMER, EntityTypes.SHEEP));
+        add(new Entry(Constants.FROSTBITE_BABY_OUTER_LAYER, FrostbiteModel.createBodyLayerWithCustomLeftArmsAndLegs(new CubeDeformation(0.25f)), Constants.HUMANOID_BABY_TRANSFORMER, EntityTypes.FROSTBITE));
         add(new Entry(Constants.COLD_CHICKEN_BABY, ColdChickenModel.createBodyLayer(), Constants.CHICKEN_BABY_TRANSFORMER, EntityTypes.CHICKEN));
         add(new Entry(Constants.COLD_PIG_BABY, ColdPigModel.createBodyLayer(CubeDeformation.NONE), Constants.PIG_BABY_TRANSFORMER, EntityTypes.PIG));
     }};
@@ -161,12 +175,14 @@ public class LayerDefinitionOverrides {
         add(new ArmorEntry(ModelLayers.DROWNED_BABY_ARMOR, babyHumanoidArmor, EntityTypes.DROWNED));
         add(new ArmorEntry(ModelLayers.PIGLIN_BABY_ARMOR, babyPiglinArmor, EntityTypes.PIGLIN));
         add(new ArmorEntry(ModelLayers.ZOMBIFIED_PIGLIN_BABY_ARMOR, babyPiglinArmor, EntityTypes.ZOMBIFIED_PIGLIN));
+
+        add(new ArmorEntry(ModelLayers.FROSTBITE_BABY_ARMOR, babyHumanoidArmor, EntityTypes.FROSTBITE));
     }};
 
-    public static List<EntityType<?>> getLayerDefinitionTypes() {
+    public static List<EntityType<?>> getLayerDefinitionTypes(Config.Category targetCategory) {
         List<EntityType<?>> list = new ArrayList<>();
         for (Entry entry : overrides) {
-            list.add(entry.configKey());
+            if (entry.configCategory == targetCategory) list.add(entry.configKey());
         }
         return list;
     }

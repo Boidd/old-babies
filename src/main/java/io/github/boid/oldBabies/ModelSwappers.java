@@ -1,5 +1,6 @@
 package io.github.boid.oldBabies;
 
+import io.github.boid.oldBabies.config.Config;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.animal.armadillo.AdultArmadilloModel;
 import net.minecraft.client.model.animal.armadillo.BabyArmadilloModel;
@@ -36,6 +37,8 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.monster.hoglin.BabyHoglinModel;
 import net.minecraft.client.model.monster.hoglin.HoglinModel;
 import net.minecraft.client.model.monster.piglin.*;
+import net.minecraft.client.model.monster.slime.SmallSulfurCubeModel;
+import net.minecraft.client.model.monster.slime.SulfurCubeModel;
 import net.minecraft.client.model.monster.strider.AdultStriderModel;
 import net.minecraft.client.model.monster.strider.BabyStriderModel;
 import net.minecraft.client.model.monster.zombie.*;
@@ -53,7 +56,11 @@ import java.util.Optional;
 
 public class ModelSwappers {
 
-    private record Swapper(Class<?> originalModel, Class<?> newModel, ModelLayerLocation modelLayer, EntityType<?> configKey) {
+    private record Swapper(Class<?> originalModel, Class<?> newModel, ModelLayerLocation modelLayer, EntityType<?> configKey, Config.Category configCategory) {
+
+        private Swapper(Class<?> originalModel, Class<?> newModel, ModelLayerLocation modelLayer, EntityType<?> configKey) {
+            this(originalModel, newModel, modelLayer, configKey, Config.Category.OLD);
+        }
 
         @SuppressWarnings("unchecked")
         private <M extends EntityModel<?>> Optional<M> apply(EntityRendererProvider.Context context, Class<M> inputModel) {
@@ -103,12 +110,15 @@ public class ModelSwappers {
         add(new Swapper(BabyPandaModel.class, PandaModel.class, ModelLayers.PANDA_BABY, EntityTypes.PANDA));
         add(new Swapper(SniffletModel.class, SnifferModel.class, ModelLayers.SNIFFER_BABY, EntityTypes.SNIFFER));
         add(new Swapper(BabyStriderModel.class, AdultStriderModel.class, ModelLayers.STRIDER_BABY, EntityTypes.STRIDER));
+
+        add(new Swapper(BabyFrostbiteModel.class, FrostbiteModel.class, ModelLayers.FROSTBITE_BABY, EntityTypes.FROSTBITE, Config.Category.NEW));
+        add(new Swapper(SmallSulfurCubeModel.class, SulfurCubeModel.class, ModelLayers.SULFUR_CUBE_SMALL, EntityTypes.SULFUR_CUBE, Config.Category.NEW));
     }};
 
-    public static List<EntityType<?>> getSwapperTypes() {
+    public static List<EntityType<?>> getSwapperTypes(Config.Category targetCategory) {
         List<EntityType<?>> list = new ArrayList<>();
         for (Swapper swapper : MODEL_SWAPPERS) {
-            list.add(swapper.configKey());
+            if (swapper.configCategory == targetCategory) list.add(swapper.configKey());
         }
         return list;
     }

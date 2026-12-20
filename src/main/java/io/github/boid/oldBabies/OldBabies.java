@@ -103,6 +103,7 @@ public class OldBabies implements ClientModInitializer {
             path = path.replace("baby/", "");
             path = path.replace("baby", "");
             path = path.replace("snifflet", "sniffer");
+            path = path.replace("_small", "");
             path = fixPandaTextures(path);
         }
         return Identifier.fromNamespaceAndPath(identifier.getNamespace(), path);

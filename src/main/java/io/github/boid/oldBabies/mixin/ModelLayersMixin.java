@@ -23,6 +23,7 @@ public abstract class ModelLayersMixin {
     @Inject(method = "<clinit>", at = @At("TAIL"))
     private static void afterClassInit(CallbackInfo ci) {
         Constants.SHEEP_BABY_WOOL_UNDERCOAT = register("sheep_baby", "wool_undercoat");
+        Constants.FROSTBITE_BABY_OUTER_LAYER = register("frostbite_baby", "outer_layer");
         Constants.COLD_CHICKEN_BABY = register("cold_chicken_baby");
         Constants.COLD_PIG_BABY = register("cold_pig_baby");
     }

@@ -4,6 +4,9 @@ import io.github.boid.oldBabies.OldBabies;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.*;
+import net.minecraft.client.gui.components.tabs.GridLayoutTab;
+import net.minecraft.client.gui.components.tabs.MenuTabBar;
+import net.minecraft.client.gui.components.tabs.TabManager;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -23,6 +26,9 @@ public class ConfigScreen extends Screen {
 
     private final Screen parentScreen;
     private final Config config;
+    private final TabManager tabManager = new TabManager(this::addRenderableWidget, this::removeWidget);
+
+    private MenuTabBar menuTabBar;
     private HeaderAndFooterLayout layout;
 
     public ConfigScreen(Screen parent) {
@@ -35,6 +41,13 @@ public class ConfigScreen extends Screen {
     @Override
     protected void init() {
         this.layout = new HeaderAndFooterLayout(this);
+
+        this.menuTabBar = MenuTabBar.builder(this.tabManager, this.width)
+                .addTab(Component.literal("Old babies"), new StandardListTab(Config.Category.OLD))
+                .addTab(Component.literal("New babies"), new StandardListTab(Config.Category.NEW))
+                .build();
+        this.addRenderableWidget(this.menuTabBar);
+
         Button saveButton = Button.builder(Component.translatable("selectWorld.edit.save"), _ -> {
             if (!OldBabies.getConfig().matches(this.config)) {
                 OldBabies.getConfig().setFrom(this.config);
@@ -43,17 +56,35 @@ public class ConfigScreen extends Screen {
             }
             this.onClose();
         }).build();
-        Button discardButton = Button.builder(CommonComponents.GUI_CANCEL, _ -> this.onClose()).build();
-        layout.addTitleHeader(this.title, this.font);
-        layout.addToContents(createCheckboxes());
+
+        Button discardButton = Button.builder(CommonComponents.GUI_DONE, _ -> this.onClose()).build();
+
         GridLayout footerLayout = new GridLayout();
         footerLayout.spacing(8);
         GridLayout.RowHelper rowHelper = footerLayout.createRowHelper(2);
         rowHelper.addChild(saveButton); rowHelper.addChild(discardButton);
         footerLayout.arrangeElements();
         layout.addToFooter(footerLayout);
+
         layout.arrangeElements();
-        layout.visitWidgets(this::addRenderableWidget);
+        layout.visitWidgets(button -> {
+            button.setTabOrderGroup(1);
+            this.addRenderableWidget(button);
+        });
+
+        this.menuTabBar.selectTab(0, false);
+        this.repositionElements();
+    }
+
+    public void repositionElements() {
+        if (this.menuTabBar != null) {
+            this.menuTabBar.arrangeElements(this.width);
+            int tabAreaTop = this.menuTabBar.getRectangle().bottom();
+            ScreenRectangle tabArea = new ScreenRectangle(0, tabAreaTop, this.width, this.height - this.layout.getFooterHeight() - tabAreaTop);
+            this.tabManager.setTabArea(tabArea);
+            this.layout.setHeaderHeight(tabAreaTop);
+            this.layout.arrangeElements();
+        }
     }
 
     private Tooltip createTooltip(EntityType<?> type) {
@@ -75,8 +106,8 @@ public class ConfigScreen extends Screen {
         return Tooltip.create(component);
     }
 
-    private CheckboxList createCheckboxes() {
-        Set<EntityType<?>> unsortedEntities = Config.getConfigurableEntities();
+    private CheckboxList createCheckboxes(Config.Category category) {
+        Set<EntityType<?>> unsortedEntities = Config.getConfigurableEntities(category);
         List<EntityType<?>> entities = new ArrayList<>(unsortedEntities);
         entities.sort(Comparator.comparing(o -> o.getDescription().getString()));
         List<Checkbox> checkboxes = new ArrayList<>();
@@ -200,4 +231,13 @@ public class ConfigScreen extends Screen {
     public void onClose() {
         this.minecraft.gui.setScreen(this.parentScreen);
     }
+
+    private class StandardListTab extends GridLayoutTab {
+
+        private StandardListTab(Config.Category category) {
+            layout.addChild(createCheckboxes(category), 0, 0);
+        }
+
+    }
+
 }

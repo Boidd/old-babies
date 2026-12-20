@@ -1,4 +1,4 @@
-package io.github.boid.oldBabies.mixin.model;
+package io.github.boid.oldBabies.mixin.model.zombie;
 
 import io.github.boid.oldBabies.OldBabies;
 import net.minecraft.client.renderer.entity.layers.DrownedOuterLayer;
