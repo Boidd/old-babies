@@ -28,7 +28,7 @@ public abstract class PackSelectionScreenMixin extends Screen {
     @Redirect(method = "init", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/layouts/LinearLayout;addChild(Lnet/minecraft/client/gui/layouts/LayoutElement;)Lnet/minecraft/client/gui/layouts/LayoutElement;", ordinal = 4))
     private <T extends LayoutElement> T insertConfigButton(LinearLayout instance, T child) {
         if (this.packDir.equals(minecraft.getResourcePackDirectory())) {
-            Button button = Button.builder(Component.literal("Old Babies"), _ -> minecraft.setScreenAndShow(new ConfigScreen(this))).build();
+            Button button = Button.builder(Component.literal("Old Babies"), _ -> minecraft.gui.setScreen((new ConfigScreen(this)))).build();
             instance.addChild(button);
         }
         return instance.addChild(child);
