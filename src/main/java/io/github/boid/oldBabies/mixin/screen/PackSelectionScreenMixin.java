@@ -1,6 +1,8 @@
 package io.github.boid.oldBabies.mixin.screen;
 
+import io.github.boid.oldBabies.OldBabies;
 import io.github.boid.oldBabies.config.ConfigScreen;
+import io.github.boid.oldBabies.config.Options;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.layouts.LinearLayout;
@@ -27,7 +29,8 @@ public abstract class PackSelectionScreenMixin extends Screen {
 
     @Redirect(method = "init", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/layouts/LinearLayout;addChild(Lnet/minecraft/client/gui/layouts/LayoutElement;)Lnet/minecraft/client/gui/layouts/LayoutElement;", ordinal = 4))
     private <T extends LayoutElement> T insertConfigButton(LinearLayout instance, T child) {
-        if (this.packDir.equals(minecraft.getResourcePackDirectory())) {
+        boolean isResourcePackScreen = this.packDir.equals(minecraft.getResourcePackDirectory());
+        if (isResourcePackScreen && !OldBabies.getConfig().isOptionEnabled(Options.HIDE_BUTTON)) {
             Button button = Button.builder(Component.literal("Old Babies"), _ -> minecraft.gui.setScreen((new ConfigScreen(this)))).build();
             instance.addChild(button);
         }

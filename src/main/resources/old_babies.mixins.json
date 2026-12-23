@@ -11,6 +11,7 @@
     "ModelLayersMixin",
     "entity.AxolotlMixin",
     "model.ChickenRendererMixin",
+    "model.ElytraModelMixin",
     "model.FoxModelMixin",
     "model.GoatRendererMixin",
     "model.PigRendererMixin",

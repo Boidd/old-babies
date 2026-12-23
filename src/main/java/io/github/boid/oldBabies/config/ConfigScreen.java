@@ -1,8 +1,8 @@
 package io.github.boid.oldBabies.config;
 
-import com.mojang.datafixers.types.templates.Check;
 import io.github.boid.oldBabies.OldBabies;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.components.tabs.GridLayoutTab;
@@ -22,7 +22,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.EntityType;
 import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 
@@ -47,8 +46,9 @@ public class ConfigScreen extends Screen {
         this.layout = new HeaderAndFooterLayout(this);
 
         this.menuTabBar = MenuTabBar.builder(this.tabManager, this.width)
-                .addTab(Component.literal("Old babies"), new StandardListTab(Config.Category.OLD, true))
-                .addTab(Component.literal("New babies"), new StandardListTab(Config.Category.NEW, false))
+                .addTab(Component.literal("Old babies"), new BabyMobListTab(Config.Category.OLD, true))
+                .addTab(Component.literal("New babies"), new BabyMobListTab(Config.Category.NEW, false))
+                .addTab(Component.literal("Other"), new OptionListTab(List.of(Options.SHRINK_HELD_ITEMS, Options.FIX_ELYTRAS, Options.HIDE_BUTTON)))
                 .build();
         this.addRenderableWidget(this.menuTabBar);
 
@@ -93,48 +93,34 @@ public class ConfigScreen extends Screen {
         }
     }
 
-    private Tooltip createTooltip(EntityType<?> type) {
-        Set<EntityType<?>> additionalTypes = OldBabies.getAdditionalTypes(type);
-        MutableComponent component = Component.literal("Restore the original baby model for ");
-        component.append(type.getDescription());
-        if (!additionalTypes.isEmpty()) {
-            int typesRemaining = additionalTypes.size();
-            for (EntityType<?> additionalType : additionalTypes) {
-                if (typesRemaining == 1) {
-                    component.append(" and ");
-                } else {
-                    component.append(", ");
-                }
-                component.append(additionalType.getDescription());
-                typesRemaining -= 1;
-            }
-        }
-        return Tooltip.create(component);
-    }
-
-    private EntityList createCheckboxes(Config.Category category, boolean includeSearchBox) {
+    private OptionsList createBabyCheckboxes(Config.Category category, boolean includeSearchBox) {
         Set<EntityType<?>> unsortedEntities = Config.getConfigurableEntities(category);
         List<EntityType<?>> entities = new ArrayList<>(unsortedEntities);
         entities.sort(Comparator.comparing(o -> o.getDescription().getString()));
-        List<Checkbox> checkboxes = new ArrayList<>();
-        for (EntityType<?> type : entities) {
-            Checkbox checkbox = Checkbox.builder(type.getDescription(), this.getFont())
-                    .selected(config.isEntityEnabled(type))
-                    .onValueChange(new UpdateCheckbox(type))
-                    .build();
-            checkbox.setTooltip(createTooltip(type));
-            checkboxes.add(checkbox);
-        }
-        return new EntityList(this.minecraft, this, this.layout.getContentHeight(), this.layout.getHeaderHeight(), checkboxes, includeSearchBox);
+        OptionsList optionsList = new OptionsList(this.minecraft, this, this.layout.getContentHeight(), this.layout.getHeaderHeight(), includeSearchBox);
+        List<CheckboxEntry> checkboxes = new ArrayList<>();
+        for (EntityType<?> entity : entities) checkboxes.add(new BabyCheckboxEntry(optionsList, entity, category));
+        optionsList.addCheckboxes(checkboxes);
+        return optionsList;
     }
 
-    private static class EntityList extends ObjectSelectionList<EntityListEntry> {
+    private OptionsList createOptionsCheckboxes(List<String> options) {
+        OptionsList optionsList = new OptionsList(this.minecraft, this, this.layout.getContentHeight(), this.layout.getHeaderHeight(), false);
+        List<CheckboxEntry> checkboxes = new ArrayList<>();
+        for (String key : options) {
+            checkboxes.add(new OptionCheckboxEntry(optionsList, key));
+        }
+        optionsList.addCheckboxes(checkboxes);
+        return optionsList;
+    }
 
-        private final List<EntityListEntry> allEntries;
+    private static class OptionsList extends ObjectSelectionList<EntityListEntry> {
+
+        private final List<EntityListEntry> allEntries = new ArrayList<>();
 
         private final SearchBoxEntry searchBoxEntry;
 
-        public EntityList(Minecraft minecraft, ConfigScreen screen, int height, int y, List<Checkbox> checkboxes, boolean includeSearchBox) {
+        public OptionsList(Minecraft minecraft, ConfigScreen screen, int height, int y, boolean includeSearchBox) {
             super(minecraft, screen.width, height, y, 24);
             if (includeSearchBox) {
                 EditBox editBox = new EditBox(minecraft.font, Component.literal("Search box"));
@@ -144,11 +130,12 @@ public class ConfigScreen extends Screen {
                 this.searchBoxEntry = entry;
                 this.addEntry(entry);
             } else this.searchBoxEntry = null;
-            for (Checkbox checkbox : checkboxes) {
-                CheckboxEntry entry = new CheckboxEntry(this, checkbox);
-                this.addEntry(entry);
-            }
-            allEntries = List.copyOf(this.children());
+        }
+
+        protected void addCheckboxes(List<CheckboxEntry> checkboxes) {
+            checkboxes.forEach(this::addEntry);
+            allEntries.clear();
+            allEntries.addAll(this.children());
         }
 
         @Override
@@ -167,14 +154,14 @@ public class ConfigScreen extends Screen {
             this.clearEntriesExcept(this.searchBoxEntry);
             if (filter.isBlank()) {
                 this.allEntries.forEach(entry -> {
-                    if (entry instanceof CheckboxEntry checkboxEntry) this.addEntry(checkboxEntry);
+                    if (entry instanceof BabyCheckboxEntry babyCheckboxEntry) this.addEntry(babyCheckboxEntry);
                 });
                 return;
             }
             for (EntityListEntry entry : this.allEntries) {
                 boolean add = true;
-                if (entry instanceof CheckboxEntry checkboxEntry) {
-                    String label = checkboxEntry.checkbox.getMessage().getString().toLowerCase();
+                if (entry instanceof BabyCheckboxEntry babyCheckboxEntry) {
+                    String label = babyCheckboxEntry.checkbox.getMessage().getString().toLowerCase();
                     if (!label.startsWith(filter)) add = false;
                 } else add = false;
                 if (add) this.addEntry(entry);
@@ -185,9 +172,9 @@ public class ConfigScreen extends Screen {
 
     private abstract static class EntityListEntry extends ObjectSelectionList.Entry<EntityListEntry> {
 
-        protected final EntityList parent;
+        protected final OptionsList parent;
 
-        public EntityListEntry(EntityList parent) {
+        public EntityListEntry(OptionsList parent) {
             this.parent = parent;
         }
 
@@ -226,9 +213,9 @@ public class ConfigScreen extends Screen {
 
     private static class CheckboxEntry extends EntityListEntry {
 
-        private final Checkbox checkbox;
+        protected final Checkbox checkbox;
 
-        public CheckboxEntry(EntityList parent, Checkbox checkbox) {
+        public CheckboxEntry(OptionsList parent, Checkbox checkbox) {
             super(parent);
             this.checkbox = checkbox;
             this.updatePosition();
@@ -279,12 +266,75 @@ public class ConfigScreen extends Screen {
             return onPress(event, this.checkbox.keyPressed(event));
         }
 
-        private boolean onPress(InputWithModifiers input, boolean result) {
+        protected boolean onPress(InputWithModifiers input, boolean result) {
+            return result;
+        }
+
+    }
+
+    private class OptionCheckboxEntry extends CheckboxEntry {
+
+        public OptionCheckboxEntry(OptionsList parent, String optionKey) {
+            super(parent, createCheckbox(optionKey, config, getFont()));
+        }
+
+        private static Checkbox createCheckbox(String optionKey, Config config, Font font) {
+            String optionName = Options.getOptionDisplayName(optionKey);
+            String description = Options.getOptionDescription(optionKey);
+            Checkbox checkbox =  Checkbox.builder(Component.literal(optionName), font)
+                    .selected(config.isOptionEnabled(optionKey))
+                    .onValueChange(new UpdateOptionCheckbox(optionKey, config))
+                    .build();
+            checkbox.setTooltip(Tooltip.create(Component.literal(description)));
+            return checkbox;
+        }
+
+    }
+
+    private class BabyCheckboxEntry extends CheckboxEntry {
+
+        public BabyCheckboxEntry(OptionsList parent, EntityType<?> entity, Config.Category category) {
+            super(parent, createCheckbox(entity, config, getFont(), category));
+        }
+
+        private static Checkbox createCheckbox(EntityType<?> entity, Config config, Font font, Config.Category category) {
+            Checkbox checkbox = Checkbox.builder(entity.getDescription(), font)
+                    .selected(config.isEntityEnabled(entity))
+                    .onValueChange(new UpdateBabyCheckbox(entity, config))
+                    .build();
+            checkbox.setTooltip(createTooltip(entity, category));
+            return checkbox;
+        }
+
+        private static Tooltip createTooltip(EntityType<?> type, Config.Category category) {
+            Set<EntityType<?>> additionalTypes = OldBabies.getAdditionalTypes(type);
+            String oldMessage = "Restore the original baby model for ";
+            String newMessage = "Use an old-style model for ";
+            String message = category == Config.Category.NEW ? newMessage : oldMessage;
+            MutableComponent component = Component.literal(message);
+            component.append(type.getDescription());
+            if (!additionalTypes.isEmpty()) {
+                int typesRemaining = additionalTypes.size();
+                for (EntityType<?> additionalType : additionalTypes) {
+                    if (typesRemaining == 1) {
+                        component.append(" and ");
+                    } else {
+                        component.append(", ");
+                    }
+                    component.append(additionalType.getDescription());
+                    typesRemaining -= 1;
+                }
+            }
+            return Tooltip.create(component);
+        }
+
+        @Override
+        protected boolean onPress(InputWithModifiers input, boolean result) {
             if (result && input.hasShiftDown()) {
                 boolean value = this.checkbox.selected();
                 for (EntityListEntry entry : this.parent.children()) {
-                    if (entry instanceof CheckboxEntry checkboxEntry) {
-                        if (checkboxEntry.checkbox.selected() != value) checkboxEntry.checkbox.onPress(input);
+                    if (entry instanceof BabyCheckboxEntry babyCheckboxEntry) {
+                        if (babyCheckboxEntry.checkbox.selected() != value) babyCheckboxEntry.checkbox.onPress(input);
                     }
                 }
             }
@@ -297,7 +347,7 @@ public class ConfigScreen extends Screen {
 
         private final EditBox editBox;
 
-        public SearchBoxEntry(EntityList parent, EditBox editBox) {
+        public SearchBoxEntry(OptionsList parent, EditBox editBox) {
             super(parent);
             this.editBox = editBox;
             this.updatePosition();
@@ -369,20 +419,14 @@ public class ConfigScreen extends Screen {
         @Override
         public boolean charTyped(final @NonNull CharacterEvent event) {
             super.charTyped(event);
-            boolean presed = this.editBox.charTyped(event);
-            if (presed) this.parent.updateEntries(this.editBox.getValue());
-            return presed;
+            boolean pressed = this.editBox.charTyped(event);
+            if (pressed) this.parent.updateEntries(this.editBox.getValue());
+            return pressed;
         }
 
     }
 
-    private class UpdateCheckbox implements Checkbox.OnValueChange {
-
-        private final EntityType<?> entityType;
-
-        protected UpdateCheckbox(EntityType<?> type) {
-            this.entityType = type;
-        }
+    private record UpdateBabyCheckbox(EntityType<?> entityType, Config config) implements Checkbox.OnValueChange {
 
         @Override
         public void onValueChange(@NonNull Checkbox checkbox, boolean value) {
@@ -391,17 +435,25 @@ public class ConfigScreen extends Screen {
         }
     }
 
+    private record UpdateOptionCheckbox(String optionKey, Config config) implements Checkbox.OnValueChange {
+
+        @Override
+        public void onValueChange(@NonNull Checkbox checkbox, boolean value) {
+            config.setOptionValue(optionKey, value);
+        }
+    }
+
     @Override
     public void onClose() {
         this.minecraft.gui.setScreen(this.parentScreen);
     }
 
-    private class StandardListTab extends GridLayoutTab {
+    private class BabyMobListTab extends GridLayoutTab {
 
-        private final EntityList entityList;
+        private final OptionsList entityList;
 
-        private StandardListTab(Config.Category category, boolean includeSearchBox) {
-            this.entityList = createCheckboxes(category, includeSearchBox);
+        private BabyMobListTab(Config.Category category, boolean includeSearchBox) {
+            this.entityList = createBabyCheckboxes(category, includeSearchBox);
             this.layout.addChild(this.entityList, 0, 0);
         }
 
@@ -413,5 +465,25 @@ public class ConfigScreen extends Screen {
         }
 
     }
+
+    private class OptionListTab extends GridLayoutTab {
+
+        private final OptionsList list;
+
+        private OptionListTab(List<String> options) {
+            this.list = createOptionsCheckboxes(options);
+            this.layout.addChild(this.list, 0, 0);
+        }
+
+        @Override
+        public void doLayout(final @NonNull ScreenRectangle screenRectangle) {
+            super.doLayout(screenRectangle);
+            this.list.mouseScrolled(0, 0, 0, 0);
+            this.list.children().forEach(EntityListEntry::updatePosition);
+        }
+
+    }
+
+
 
 }

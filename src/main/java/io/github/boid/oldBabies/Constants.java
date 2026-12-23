@@ -1,12 +1,13 @@
 package io.github.boid.oldBabies;
 
-import io.github.boid.oldBabies.BabyModelTransform;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.builders.MeshTransformer;
 
 import java.util.Set;
 
 public class Constants {
+
+    public static final float HUMANOID_BABY_SCALE = 2.0f;
 
     public static final MeshTransformer DEFAULT_BABY_TRANSFORMER = new BabyModelTransform(Set.of("head"));
     public static final MeshTransformer GENERIC_SHRINK_BABY_TRANSFORMER = MeshTransformer.scaling(0.5F);
@@ -23,7 +24,7 @@ public class Constants {
     public static final MeshTransformer ARMADILLO_BABY_TRANSFORMER = MeshTransformer.scaling(0.6F);
     public static final MeshTransformer CAMEL_BABY_TRANSFORMER = MeshTransformer.scaling(0.45F);
     public static final MeshTransformer POLAR_BEAR_BABY_TRANSFORMER = new BabyModelTransform(true, 16.0F, 4.0F, 2.25F, 2.0F, 24.0F, Set.of("head"));
-    public static final MeshTransformer HUMANOID_BABY_TRANSFORMER = new BabyModelTransform(true, 16.0F, 0.0F, 2.0F, 2.0F, 24.0F, Set.of("head"));
+    public static final MeshTransformer HUMANOID_BABY_TRANSFORMER = new BabyModelTransform(true, 16.0F, 0.0F, HUMANOID_BABY_SCALE, HUMANOID_BABY_SCALE, 24.0F, Set.of("head"));
     public static final MeshTransformer HOGLIN_BABY_TRANSFORMER = new BabyModelTransform(true, 8.0F, 6.0F, 1.9F, 2.0F, 24.0F, Set.of("head"));
     public static final MeshTransformer PANDA_BABY_TRANSFORMER = new BabyModelTransform(true, 23.0F, 4.8F, 2.7F, 3.0F, 49.0F, Set.of("head"));
 

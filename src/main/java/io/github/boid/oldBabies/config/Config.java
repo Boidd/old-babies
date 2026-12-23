@@ -7,7 +7,6 @@ import io.github.boid.oldBabies.OldBabies;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.animal.feline.Cat;
 
 import java.io.File;
 import java.io.IOException;
@@ -26,6 +25,16 @@ public class Config {
     }
 
     private final Set<EntityType<?>> disabledEntityTypes = new HashSet<>();
+    private final Map<String, Boolean> options = new LinkedHashMap<>();
+
+    public boolean isOptionEnabled(String key) {
+        return options.get(key);
+    }
+
+    public void setOptionValue(String key, boolean value) {
+        this.options.put(key, value);
+    }
+
     private final Path configPath;
 
     private static final Map<Category, Set<EntityType<?>>> configurableEntities = new HashMap<>(){{
@@ -71,16 +80,23 @@ public class Config {
     public void setFrom(Config config) {
         this.disabledEntityTypes.clear();
         this.disabledEntityTypes.addAll(config.disabledEntityTypes);
+        for (String optionKey : config.options.keySet()) {
+            this.options.put(optionKey, config.options.get(optionKey));
+        }
     }
 
     public boolean matches(Config config) {
-        return this.disabledEntityTypes.equals(config.disabledEntityTypes);
+        return
+            this.disabledEntityTypes.equals(config.disabledEntityTypes) &&
+            this.options.equals(config.options)
+        ;
     }
 
     public void reload() {
         Path path = this.configPath;
         disabledEntityTypes.clear();
         disabledEntityTypes.addAll(getConfigurableEntities(Category.NEW));
+        Options.loadDefaultOptions(this);
         try {
             File file = new File(path.toUri());
             if (file.exists()) {
@@ -95,6 +111,12 @@ public class Config {
                 }
                 disabledEntityTypes.clear();
                 disabledEntityTypes.addAll(entitiesToDisable);
+                for (String optionKey : this.options.keySet()) {
+                    JsonElement element = json.get(optionKey);
+                    if (element != null) {
+                        this.options.put(optionKey, element.getAsBoolean());
+                    }
+                }
             } else {
                 saveToPath(path);
             }
@@ -110,6 +132,10 @@ public class Config {
             list.add(EntityType.getKey(disabled).toString());
         }
         jsonObject.add(DISABLED_ENTITIES_KEY, list);
+        for (String option : this.options.keySet()) {
+            JsonPrimitive primitive = new JsonPrimitive(this.options.get(option));
+            jsonObject.add(option, primitive);
+        }
         Gson gson = new Gson();
         String data = gson.toJson(jsonObject);
         try {

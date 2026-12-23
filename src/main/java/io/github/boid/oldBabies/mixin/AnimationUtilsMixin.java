@@ -1,6 +1,8 @@
 package io.github.boid.oldBabies.mixin;
 
 import io.github.boid.oldBabies.OldBabies;
+import io.github.boid.oldBabies.config.Config;
+import io.github.boid.oldBabies.config.Options;
 import net.minecraft.client.model.AnimationUtils;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.UndeadRenderState;
@@ -19,7 +21,8 @@ public class AnimationUtilsMixin {
     @Inject(method = "animateZombieArms", at = @At("HEAD"))
     private static void beforeAnimateZombieArms(ModelPart leftArm, ModelPart rightArm, boolean aggressive, UndeadRenderState state, CallbackInfo ci) {
         originalBabyState = state.isBaby;
-        if (OldBabies.getConfig().isEntityEnabled(state.entityType) && state.isBaby) {
+        Config config = OldBabies.getConfig();
+        if (config.isOptionEnabled(Options.SHRINK_HELD_ITEMS) && config.isEntityEnabled(state.entityType) && state.isBaby) {
             state.isBaby = false;
         }
     }
