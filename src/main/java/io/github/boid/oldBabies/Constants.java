@@ -1,5 +1,6 @@
 package io.github.boid.oldBabies;
 
+import io.github.boid.oldBabies.model.BabyModelTransform;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.builders.MeshTransformer;
 

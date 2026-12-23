@@ -2,7 +2,7 @@ package io.github.boid.oldBabies.config;
 
 import com.google.gson.*;
 import io.github.boid.oldBabies.LayerDefinitionOverrides;
-import io.github.boid.oldBabies.ModelSwappers;
+import io.github.boid.oldBabies.model.ModelSwappers;
 import io.github.boid.oldBabies.OldBabies;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -52,7 +52,7 @@ public class Config {
 
     public static Set<EntityType<?>> getConfigurableEntities() {
         Set<EntityType<?>> completeSet = new HashSet<>();
-        for (Category category : Category.values()) {
+        for (Category category : configurableEntities.keySet()) {
             Set<EntityType<?>> partialSet = getConfigurableEntities(category);
             completeSet.addAll(partialSet);
         }

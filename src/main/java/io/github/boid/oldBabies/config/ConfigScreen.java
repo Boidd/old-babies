@@ -48,6 +48,7 @@ public class ConfigScreen extends Screen {
         this.menuTabBar = MenuTabBar.builder(this.tabManager, this.width)
                 .addTab(Component.literal("Old babies"), new BabyMobListTab(Config.Category.OLD, true))
                 .addTab(Component.literal("New babies"), new BabyMobListTab(Config.Category.NEW, false))
+                .addTab(Component.literal("Rabbits"), new OptionListTab(List.of(Options.USE_OLD_ADULT_RABBITS, Options.USE_OLD_BABY_RABBITS, Options.SHRINK_RABBITS, Options.RABBIT_RESOURCE_PACK_COMPATIBILITY)))
                 .addTab(Component.literal("Other"), new OptionListTab(List.of(Options.SHRINK_HELD_ITEMS, Options.FIX_ELYTRAS, Options.HIDE_BUTTON)))
                 .build();
         this.addRenderableWidget(this.menuTabBar);

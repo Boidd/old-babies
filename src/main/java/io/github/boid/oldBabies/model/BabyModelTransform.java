@@ -1,4 +1,4 @@
-package io.github.boid.oldBabies;
+package io.github.boid.oldBabies.model;
 
 import java.util.Set;
 import java.util.Map.Entry;

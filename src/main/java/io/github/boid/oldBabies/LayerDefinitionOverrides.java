@@ -2,6 +2,8 @@ package io.github.boid.oldBabies;
 
 import com.google.common.collect.ImmutableMap;
 import io.github.boid.oldBabies.config.Config;
+import io.github.boid.oldBabies.config.Options;
+import io.github.boid.oldBabies.model.ClassicRabbitModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.animal.armadillo.AdultArmadilloModel;
 import net.minecraft.client.model.animal.axolotl.AdultAxolotlModel;
@@ -50,19 +52,33 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 public class LayerDefinitionOverrides {
 
-    private record Entry(ModelLayerLocation location, LayerDefinition definition, MeshTransformer babyTransformer, EntityType<?> configKey, Config.Category configCategory) {
+    private static final Map<EntityType<?>, Config.Category> redefinedBabies = new HashMap<>();
 
-        private Entry(ModelLayerLocation location, LayerDefinition definition, MeshTransformer babyTransformer, EntityType<?> configKey) {
-             this(location, definition, babyTransformer, configKey, Config.Category.OLD);
+    private record Entry(ModelLayerLocation location, LayerDefinition definition, MeshTransformer babyTransformer, Supplier<Boolean> useCondition) {
+
+        private static Supplier<Boolean> entityTypeUseCondition(EntityType<?> entityType) {
+            return () -> OldBabies.getConfig().isEntityEnabled(entityType);
         }
 
+        private Entry(ModelLayerLocation location, LayerDefinition definition, MeshTransformer babyTransformer, EntityType<?> configKey, Config.Category category) {
+             this(location, definition, babyTransformer, entityTypeUseCondition(configKey));
+             redefinedBabies.put(configKey, category);
+        }
+
+        private Entry(ModelLayerLocation location, LayerDefinition definition, MeshTransformer babyTransformer, EntityType<?> configKey) {
+            this(location, definition, babyTransformer, configKey, Config.Category.OLD);
+        }
+
+
         boolean tryApply(ImmutableMap.Builder<ModelLayerLocation, LayerDefinition> mapBuilder, ModelLayerLocation currentLocation) {
-            if (currentLocation.equals(location) && OldBabies.getConfig().isEntityEnabled(configKey)) {
+            if (currentLocation.equals(location) && useCondition.get()) {
                 apply(mapBuilder);
                 return true;
             }
@@ -152,6 +168,10 @@ public class LayerDefinitionOverrides {
         add(new Entry(ModelLayers.SULFUR_CUBE_SMALL, SulfurCubeModel.createOuterBodyLayer(), MeshTransformer.IDENTITY, EntityTypes.SULFUR_CUBE, Config.Category.NEW));
         add(new Entry(ModelLayers.SULFUR_CUBE_SMALL_INNER, SulfurCubeModel.createInnerBodyLayer(), MeshTransformer.IDENTITY, EntityTypes.SULFUR_CUBE, Config.Category.NEW));
         add(new Entry(ModelLayers.NAUTILUS_BABY, NautilusModel.createBodyLayer(), Constants.GENERIC_SHRINK_BABY_TRANSFORMER, EntityTypes.NAUTILUS, Config.Category.NEW));
+
+        add(new Entry(ModelLayers.RABBIT, ClassicRabbitModel.createBodyLayer(false, false), MeshTransformer.IDENTITY, () -> OldBabies.getConfig().isOptionEnabled(Options.USE_OLD_ADULT_RABBITS) && !OldBabies.getConfig().isOptionEnabled(Options.SHRINK_RABBITS)));
+        add(new Entry(ModelLayers.RABBIT, ClassicRabbitModel.createBodyLayer(false, true), MeshTransformer.IDENTITY, () -> OldBabies.getConfig().isOptionEnabled(Options.USE_OLD_ADULT_RABBITS) && OldBabies.getConfig().isOptionEnabled(Options.SHRINK_RABBITS)));
+        add(new Entry(ModelLayers.RABBIT_BABY, ClassicRabbitModel.createBodyLayer(true, false), MeshTransformer.IDENTITY, () -> OldBabies.getConfig().isOptionEnabled(Options.USE_OLD_BABY_RABBITS)));
     }};
 
 
@@ -181,8 +201,8 @@ public class LayerDefinitionOverrides {
 
     public static List<EntityType<?>> getLayerDefinitionTypes(Config.Category targetCategory) {
         List<EntityType<?>> list = new ArrayList<>();
-        for (Entry entry : overrides) {
-            if (entry.configCategory == targetCategory) list.add(entry.configKey());
+        for (EntityType<?> entityType : redefinedBabies.keySet()) {
+            if (redefinedBabies.get(entityType) == targetCategory) list.add(entityType);
         }
         return list;
     }

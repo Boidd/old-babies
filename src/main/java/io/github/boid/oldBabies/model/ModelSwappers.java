@@ -1,6 +1,8 @@
-package io.github.boid.oldBabies;
+package io.github.boid.oldBabies.model;
 
+import io.github.boid.oldBabies.OldBabies;
 import io.github.boid.oldBabies.config.Config;
+import io.github.boid.oldBabies.config.Options;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.animal.armadillo.AdultArmadilloModel;
 import net.minecraft.client.model.animal.armadillo.BabyArmadilloModel;
@@ -28,6 +30,8 @@ import net.minecraft.client.model.animal.panda.BabyPandaModel;
 import net.minecraft.client.model.animal.panda.PandaModel;
 import net.minecraft.client.model.animal.polarbear.BabyPolarBearModel;
 import net.minecraft.client.model.animal.polarbear.PolarBearModel;
+import net.minecraft.client.model.animal.rabbit.AdultRabbitModel;
+import net.minecraft.client.model.animal.rabbit.BabyRabbitModel;
 import net.minecraft.client.model.animal.sniffer.SnifferModel;
 import net.minecraft.client.model.animal.sniffer.SniffletModel;
 import net.minecraft.client.model.animal.wolf.AdultWolfModel;
@@ -49,23 +53,32 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 
 import java.lang.reflect.Constructor;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.function.Supplier;
 
 public class ModelSwappers {
 
-    private record Swapper(Class<?> originalModel, Class<?> newModel, ModelLayerLocation modelLayer, EntityType<?> configKey, Config.Category configCategory) {
+    private static final Map<EntityType<?>, Config.Category> swappableBabies = new LinkedHashMap<>();
+
+    private record Swapper(Class<?> originalModel, Class<?> newModel, ModelLayerLocation modelLayer, Supplier<Boolean> useCondition, boolean isBaby) {
+
+        private static Supplier<Boolean> entityTypeUseCondition(EntityType<?> entityType) {
+            return () -> OldBabies.getConfig().isEntityEnabled(entityType);
+        }
+
+        private Swapper(Class<?> originalModel, Class<?> newModel, ModelLayerLocation modelLayer, EntityType<?> configKey, Config.Category configCategory) {
+            this(originalModel, newModel, modelLayer, entityTypeUseCondition(configKey), true);
+            swappableBabies.put(configKey, configCategory);
+        }
 
         private Swapper(Class<?> originalModel, Class<?> newModel, ModelLayerLocation modelLayer, EntityType<?> configKey) {
             this(originalModel, newModel, modelLayer, configKey, Config.Category.OLD);
         }
 
         @SuppressWarnings("unchecked")
-        private <M extends EntityModel<?>> Optional<M> apply(EntityRendererProvider.Context context, Class<M> inputModel) {
+        private <M extends EntityModel<?>> Optional<M> apply(EntityRendererProvider.Context context, Class<M> inputModel, boolean baby) {
             try {
-                if (originalModel.equals(inputModel) && OldBabies.getConfig().isEntityEnabled(configKey)) {
+                if (originalModel.equals(inputModel) && baby == isBaby() && useCondition.get()) {
                     List<Constructor<M>> constructors = Arrays.stream((Constructor<M>[]) newModel.getConstructors()).toList();
                     if (!constructors.isEmpty()) {
                         for (Constructor<?> constructor : constructors) {
@@ -113,21 +126,24 @@ public class ModelSwappers {
 
         add(new Swapper(BabyFrostbiteModel.class, FrostbiteModel.class, ModelLayers.FROSTBITE_BABY, EntityTypes.FROSTBITE, Config.Category.NEW));
         add(new Swapper(SmallSulfurCubeModel.class, SulfurCubeModel.class, ModelLayers.SULFUR_CUBE_SMALL, EntityTypes.SULFUR_CUBE, Config.Category.NEW));
+
+        add(new Swapper(AdultRabbitModel.class, ClassicRabbitModel.class, ModelLayers.RABBIT, () -> OldBabies.getConfig().isOptionEnabled(Options.USE_OLD_ADULT_RABBITS), false));
+        add(new Swapper(BabyRabbitModel.class, ClassicRabbitModel.class, ModelLayers.RABBIT_BABY, () -> OldBabies.getConfig().isOptionEnabled(Options.USE_OLD_BABY_RABBITS), true));
     }};
 
     public static List<EntityType<?>> getSwapperTypes(Config.Category targetCategory) {
         List<EntityType<?>> list = new ArrayList<>();
-        for (Swapper swapper : MODEL_SWAPPERS) {
-            if (swapper.configCategory == targetCategory) list.add(swapper.configKey());
+        for (EntityType<?> type : swappableBabies.keySet()) {
+            if (swappableBabies.get(type) == targetCategory) list.add(type);
         }
         return list;
     }
 
     @SuppressWarnings("unchecked")
-    public static Optional<EntityModel<?>> tryReplaceEntityModel(EntityRendererProvider.Context context, Class<? extends EntityModel<?>> inputModel) {
+    public static Optional<EntityModel<?>> tryReplaceEntityModel(EntityRendererProvider.Context context, Class<? extends EntityModel<?>> inputModel, boolean baby) {
         for (Swapper swapper : MODEL_SWAPPERS) {
             try {
-                Optional<EntityModel<?>> model = (Optional<EntityModel<?>>) swapper.apply(context, inputModel);
+                Optional<EntityModel<?>> model = (Optional<EntityModel<?>>) swapper.apply(context, inputModel, baby);
                 if (model.isPresent()) {
                     return model;
                 }

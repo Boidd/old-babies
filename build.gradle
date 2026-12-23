@@ -1,5 +1,5 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.17-SNAPSHOT'
+    id 'net.fabricmc.fabric-loom' version '1.20-SNAPSHOT'
     id 'maven-publish'
 }
 
@@ -30,6 +30,9 @@ dependencies {
     api "net.fabricmc:fabric-loader:${project.loader_version}"
     compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
     compileOnly "maven.modrinth:entity-model-features:${project.emf_version}"
+
+    include implementation(fabricApi.module("fabric-api-base", project.fabric_api_version))
+    include implementation(fabricApi.module("fabric-resource-loader-v1", project.fabric_api_version))
 }
 
 processResources {
@@ -37,7 +40,8 @@ processResources {
     inputs.property "minecraft_version", project.minecraft_version
     inputs.property "loader_version", project.loader_version
     inputs.property "modmenu_version", project.modmenu_version
-    inputs.property "emf_ version", project.emf_version
+    inputs.property "emf_version", project.emf_version
+    inputs.property "fabric_api_version", project.fabric_api_version
     filteringCharset "UTF-8"
 
     filesMatching("fabric.mod.json") {
@@ -45,7 +49,8 @@ processResources {
                 "minecraft_version": project.minecraft_version,
                 "loader_version": project.loader_version,
                 "modmenu_version": project.modmenu_version,
-                "emf_version": project.emf_version
+                "emf_version": project.emf_version,
+                "fabric_api_version": project.fabric_api_version
     }
 }
 

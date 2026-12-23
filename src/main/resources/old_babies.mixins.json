@@ -15,6 +15,7 @@
     "model.FoxModelMixin",
     "model.GoatRendererMixin",
     "model.PigRendererMixin",
+    "model.RabbitRendererMixin",
     "model.StriderRendererMixin",
     "model.VillagerProfessionLayerMixin",
     "model.cat.CatCollarLayerMixin",
