@@ -27,6 +27,8 @@ import java.util.*;
 
 public class ConfigScreen extends Screen {
 
+    private static final int FOOTER_BUTTON_WIDTH = 119;
+
     private final Screen parentScreen;
     private final Config config;
     private final TabManager tabManager = new TabManager(this::addRenderableWidget, this::removeWidget);
@@ -60,14 +62,26 @@ public class ConfigScreen extends Screen {
                 this.minecraft.reloadResourcePacks().thenAccept(_ -> {});
             }
             this.onClose();
-        }).build();
+        }).width(FOOTER_BUTTON_WIDTH).build();
 
-        Button discardButton = Button.builder(CommonComponents.GUI_DONE, _ -> this.onClose()).build();
+        Button resetButton = Button.builder(Component.translatable("controls.reset"), _ -> {
+            this.config.resetConfig();
+            int currentTabIndex = this.menuTabBar.getTabs().indexOf(this.tabManager.getCurrentTab());
+            this.clearWidgets();
+            this.init();
+            this.menuTabBar.selectTab(currentTabIndex, false);
+        }).width(FOOTER_BUTTON_WIDTH).build();
+        Button discardButton = Button.builder(CommonComponents.GUI_CANCEL, _ -> this.onClose()).width(FOOTER_BUTTON_WIDTH).build();
 
         GridLayout footerLayout = new GridLayout();
         footerLayout.spacing(8);
-        GridLayout.RowHelper rowHelper = footerLayout.createRowHelper(2);
-        rowHelper.addChild(saveButton); rowHelper.addChild(discardButton);
+
+        GridLayout.RowHelper rowHelper = footerLayout.createRowHelper(3);
+
+        rowHelper.addChild(saveButton);
+        rowHelper.addChild(resetButton);
+        rowHelper.addChild(discardButton);
+
         footerLayout.arrangeElements();
         layout.addToFooter(footerLayout);
 

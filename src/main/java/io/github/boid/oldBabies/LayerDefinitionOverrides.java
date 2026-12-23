@@ -176,8 +176,8 @@ public class LayerDefinitionOverrides {
 
 
     private static final List<Entry> additionalEntries = new ArrayList<>(){{
+        add(new Entry(Constants.FROSTBITE_BABY_OUTER_LAYER, FrostbiteModel.createBodyLayerWithCustomLeftArmsAndLegs(new CubeDeformation(0.25f)), Constants.HUMANOID_BABY_TRANSFORMER, EntityTypes.FROSTBITE, Config.Category.NEW));
         add(new Entry(Constants.SHEEP_BABY_WOOL_UNDERCOAT, SheepModel.createBodyLayer(), Constants.SHEEP_BABY_TRANSFORMER, EntityTypes.SHEEP));
-        add(new Entry(Constants.FROSTBITE_BABY_OUTER_LAYER, FrostbiteModel.createBodyLayerWithCustomLeftArmsAndLegs(new CubeDeformation(0.25f)), Constants.HUMANOID_BABY_TRANSFORMER, EntityTypes.FROSTBITE));
         add(new Entry(Constants.COLD_CHICKEN_BABY, ColdChickenModel.createBodyLayer(), Constants.CHICKEN_BABY_TRANSFORMER, EntityTypes.CHICKEN));
         add(new Entry(Constants.COLD_PIG_BABY, ColdPigModel.createBodyLayer(CubeDeformation.NONE), Constants.PIG_BABY_TRANSFORMER, EntityTypes.PIG));
     }};

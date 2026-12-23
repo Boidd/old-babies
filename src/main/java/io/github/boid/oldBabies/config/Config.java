@@ -92,11 +92,15 @@ public class Config {
         ;
     }
 
-    public void reload() {
-        Path path = this.configPath;
+    public void resetConfig() {
         disabledEntityTypes.clear();
         disabledEntityTypes.addAll(getConfigurableEntities(Category.NEW));
         Options.loadDefaultOptions(this);
+    }
+
+    public void reload() {
+        Path path = this.configPath;
+        this.resetConfig();
         try {
             File file = new File(path.toUri());
             if (file.exists()) {
