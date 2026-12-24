@@ -17,6 +17,9 @@ import java.util.*;
 
 public class Config {
 
+    private static final int CURRENT_CONFIG_VERSION = 2;
+
+    private static final String CONFIG_VERSION = "config_version";
     private static final String DISABLED_ENTITIES_KEY = "disabled_entities";
 
     public enum Category {
@@ -106,6 +109,8 @@ public class Config {
             if (file.exists()) {
                 String data = Files.readString(path);
                 JsonObject json = JsonParser.parseString(data).getAsJsonObject();
+                JsonPrimitive versionElement = json.getAsJsonPrimitive(CONFIG_VERSION);
+                int prevConfigVersion = versionElement == null ? 1 : versionElement.getAsInt();
                 JsonArray disabledEntitiesArray = json.get(DISABLED_ENTITIES_KEY).getAsJsonArray();
                 List<EntityType<?>> entitiesToDisable = new ArrayList<>();
                 for (JsonElement element : disabledEntitiesArray.asList()) {
@@ -115,6 +120,9 @@ public class Config {
                 }
                 disabledEntityTypes.clear();
                 disabledEntityTypes.addAll(entitiesToDisable);
+                if (prevConfigVersion < 2) {
+                    disabledEntityTypes.addAll(getConfigurableEntities(Category.NEW));
+                }
                 for (String optionKey : this.options.keySet()) {
                     JsonElement element = json.get(optionKey);
                     if (element != null) {
@@ -131,16 +139,17 @@ public class Config {
 
     public void saveToPath(Path path) {
         JsonObject jsonObject = new JsonObject();
+        jsonObject.add(CONFIG_VERSION, new JsonPrimitive(CURRENT_CONFIG_VERSION));
+        for (String option : this.options.keySet()) {
+            JsonPrimitive primitive = new JsonPrimitive(this.options.get(option));
+            jsonObject.add(option, primitive);
+        }
         JsonArray list = new JsonArray();
         for (EntityType<?> disabled : disabledEntityTypes) {
             list.add(EntityType.getKey(disabled).toString());
         }
         jsonObject.add(DISABLED_ENTITIES_KEY, list);
-        for (String option : this.options.keySet()) {
-            JsonPrimitive primitive = new JsonPrimitive(this.options.get(option));
-            jsonObject.add(option, primitive);
-        }
-        Gson gson = new Gson();
+        Gson gson = new GsonBuilder().setPrettyPrinting().create();
         String data = gson.toJson(jsonObject);
         try {
             Files.writeString(path, data, StandardCharsets.UTF_8);
