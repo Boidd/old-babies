@@ -1,0 +1,27 @@
+apply plugin: 'net.fabricmc.fabric-loom'
+
+ext.config_file = "fabric.mod.json"
+
+sourceSets {
+    main {
+        java {
+            exclude("io/github/boidd/oldBabies/neoforge/**")
+        }
+        resources {
+            exclude("META-INF/**")
+        }
+    }
+}
+
+loom {
+    accessWidenerPath = file("src/main/resources/old_babies.accesswidener")
+}
+
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    api "net.fabricmc:fabric-loader:${project.fabric_loader_version}"
+
+    include implementation(fabricApi.module("fabric-api-base", project.fabric_api_version))
+    include implementation(fabricApi.module("fabric-resource-loader-v1", project.fabric_api_version))
+}

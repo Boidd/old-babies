@@ -1,7 +1,7 @@
 {
   "required": false,
   "minVersion": "0.8",
-  "package": "io.github.boid.oldBabies.mixin",
+  "package": "io.github.boidd.oldBabies.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
     "compatibility.EMFMixin"

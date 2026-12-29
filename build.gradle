@@ -1,9 +1,22 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.20-SNAPSHOT'
     id 'maven-publish'
+    id 'net.fabricmc.fabric-loom' version '1.20-SNAPSHOT' apply false
+    id 'net.neoforged.moddev' version '2.0.151' apply false
+    id 'java-library'
+    id 'idea'
 }
 
-version = project.mod_version
+def FABRIC = "fabric"
+def NEOFORGE = "neoforge"
+
+def loader = project.loader
+
+if (loader == FABRIC) apply from: "fabric.build.gradle"
+if (loader == NEOFORGE) apply from: "forge.build.gradle"
+
+def config_file = ext.config_file
+
+version = project.mod_version+"-"+loader
 group = project.maven_group
 
 base {
@@ -11,6 +24,8 @@ base {
 }
 
 
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 repositories {
     maven {
@@ -20,34 +35,58 @@ repositories {
     maven { url 'https://api.modrinth.com/maven' }
 }
 
-loom {
-    accessWidenerPath = file("src/main/resources/old_babies.accesswidener")
-}
 
 dependencies {
-    // To change the versions see the gradle.properties file
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    api "net.fabricmc:fabric-loader:${project.loader_version}"
     compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
     compileOnly "maven.modrinth:entity-model-features:${project.emf_version}"
-
-    include implementation(fabricApi.module("fabric-api-base", project.fabric_api_version))
-    include implementation(fabricApi.module("fabric-resource-loader-v1", project.fabric_api_version))
 }
 
 processResources {
-    inputs.property "version", project.version
     inputs.property "minecraft_version", project.minecraft_version
-    inputs.property "loader_version", project.loader_version
+    inputs.property "min_version", project.min_version
+    inputs.property "fabric_loader_version", project.fabric_loader_version
+    inputs.property "neo_version", project.neo_version
+    inputs.property "main_mixins_file", project.main_mixins_file
+    inputs.property "compat_mixins_file", project.compat_mixins_file
+    inputs.property "loader", project.loader
+
+    inputs.property "mod_id", project.mod_id
+    inputs.property "mod_version", project.mod_version
+
+    inputs.property "mod_name", project.mod_name
+    inputs.property "mod_description", project.mod_description
+    inputs.property "mod_license", project.mod_license
+    inputs.property "author", project.author
+    inputs.property "icon", project.icon
+    inputs.property "homepage", project.homepage
+    inputs.property "sources", project.sources
+    inputs.property "issues", project.issues
+
     inputs.property "modmenu_version", project.modmenu_version
     inputs.property "emf_version", project.emf_version
     inputs.property "fabric_api_version", project.fabric_api_version
     filteringCharset "UTF-8"
 
-    filesMatching("fabric.mod.json") {
-        expand "version": project.version,
-                "minecraft_version": project.minecraft_version,
-                "loader_version": project.loader_version,
+    filesMatching(config_file) {
+        expand "minecraft_version": project.minecraft_version,
+                "min_version": project.min_version,
+                "fabric_loader_version": project.fabric_loader_version,
+                "neo_version": project.neo_version,
+                "main_mixins_file": project.main_mixins_file,
+                "compat_mixins_file": project.compat_mixins_file,
+
+                "mod_id": project.mod_id,
+                "mod_version": project.mod_version,
+
+                "mod_name": project.mod_name,
+                "mod_description": project.mod_description,
+                "mod_license": project.mod_license,
+                "author": project.author,
+                "icon": project.icon,
+                "homepage": project.homepage,
+                "sources": project.sources,
+                "issues": project.issues,
+
                 "modmenu_version": project.modmenu_version,
                 "emf_version": project.emf_version,
                 "fabric_api_version": project.fabric_api_version
@@ -80,23 +119,5 @@ java {
 jar {
     from("LICENSE") {
         rename { "${it}_${project.archives_base_name}"}
-    }
-}
-
-// configure the maven publication
-publishing {
-    publications {
-        create("mavenJava", MavenPublication) {
-            artifactId = project.archives_base_name
-            from components.java
-        }
-    }
-
-    // See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
-    repositories {
-        // Add repositories to publish to here.
-        // Notice: This block does NOT have the same function as the block in the top level.
-        // The repositories here will be used for publishing your artifact, not for
-        // retrieving dependencies.
     }
 }

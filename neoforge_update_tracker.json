@@ -1,0 +1,11 @@
+{
+  "homepage": "https://modrinth.com/project/old-babies",
+  "26.4.1": {
+    "2.1": "- This is a test changelog for a non-existent version\n-It is not real",
+    "2.0": "Replace this with the final changelog later"
+  },
+  "promos": {
+    "26.4.1-latest": "2.1",
+    "26.4.1-recommended": "2.0"
+  }
+}

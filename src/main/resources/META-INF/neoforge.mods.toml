@@ -1,0 +1,38 @@
+#neoforge.mods.toml file.
+#https://github.com/toml-lang/toml
+
+license="${mod_license}"
+
+# A list of mods - how many allowed here is determined by the individual mod loader
+[[mods]]
+
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+
+# A URL to query for updates for this mod. See the JSON update specification https://docs.neoforged.net/docs/misc/updatechecker/
+updateJSONURL="https://raw.githubusercontent.com/boidd/old-babies/main/neoforge_update_tracker.json"
+
+displayURL="${homepage}"
+issueTrackerURL="${issues}"
+
+iconFile="${icon}"
+bannerFile="META-INF/neoforge_banner.png"
+bannerBlur = false
+logoBlur = false
+authors="${author}"
+
+# The description text for the mod (multi line!) (#mandatory)
+description="${mod_description}"
+
+# The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.
+[[mixins]]
+config="${main_mixins_file}"
+
+[[mixins]]
+config="${compat_mixins_file}"
+
+# The [[accessTransformers]] block allows you to declare where your AT file is.
+# If this block is omitted, a fallback attempt will be made to load an AT from META-INF/accesstransformer.cfg
+[[accessTransformers]]
+file="META-INF/old_babies.accesstransformer.cfg"
