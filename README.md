@@ -51,7 +51,7 @@ The mod may have compatibility issues with other mods that change mob models. If
 
 ## Releases
 
-Releases are available on modrinth: https://modrinth.com/project/old-babies.
+Releases are available on Modrinth: https://modrinth.com/project/old-babies.
 
 You can also build dev versions [directly from source](https://github.com/Boidd/old-babies/tree/dev) before they are published on Modrinth for earlier access to newer versions, however they may contain unresolved major bugs and incomplete features, so this is not recommended!
 
