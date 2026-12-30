@@ -1,5 +1,5 @@
 # Old Babies
-#### A simple and configurable client side mod to bring back the original look of baby mobs prior to the 26.1 baby mob overhaul.
+**A simple and configurable client side mod to bring back the original look of baby mobs prior to the 26.1 baby mob overhaul.**
 
 ![A few baby mobs using their old models, standing on some grass blocks](images/banner.png)
 
