@@ -31,6 +31,6 @@
     "minecraft": ">${min_version}"
   },
   "suggests": {
-    "modmenu" : ">=20.0.0-beta.4"
+    "modmenu" : ">=${modmenu_version}"
   }
 }
