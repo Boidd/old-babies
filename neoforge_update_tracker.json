@@ -1,10 +1,9 @@
 {
   "homepage": "https://modrinth.com/project/old-babies",
   "26.4.1": {
-    "2.1": "- This is a test changelog for a non-existent version\n-It is not real",
-    "2.0": "Replace this with the final changelog later"
+    "2.0": "Old Babies 2.0 update\n- Updated to 26.4\n- Added neoforge support\n- Added old babies config button to the resource packs screen (with an option to hide it)\n- The config button on the resource packs screen is automatically hidden when mod menu or neoforge is used\n- Fixed drowned's outer layer being on the same level as its main layer\n- Add new babies tab in config with support for Nautilus, Sulfur Cube and Frostbite\n- Added a search bar to the old babies config tab\n- Added an 'Other' tab to the config screen\n- Added an option to correctly align the elytra to the back of babies\n- Added an option to choose whether old babies should shrink the items they hold or use full sized versions\n- Added a 'Rabbits' tab to the config screen\n- Added an option to use the old rabbit model for adult rabbits\n- Added an option to use the old rabbit model for baby rabbits\n- Added an option to shrink adult rabbits with the old model to their size between 1.9 and 1.21.11\n- Added an option to use old rabbit textures from the supplied resource pack\n- Added a 'reset' button to the config screen so options can be reset to their defaults\n- Relabelled the 'Done' button on the config screen to 'Cancel' for more clarity\n- Improved formatting of saved config file"
   },
   "promos": {
-    "26.4.1-recommended": "2.1"
+    "26.4.1-recommended": "2.0"
   }
 }
